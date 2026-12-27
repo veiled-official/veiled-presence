@@ -34,7 +34,7 @@ jobs:
           VSCE_PAT: ${{ secrets.VSCE_PAT }}
         run: |
           if [ -n "$VSCE_PAT" ]; then
-            npx --no-install vsce publish --no-dependencies -p "$VSCE_PAT"
+            npx --no-install vsce publish --packagePath *.vsix -p "$VSCE_PAT"
           else
             echo "VSCE_PAT not configured; skipping VS Code Marketplace publish."
           fi
