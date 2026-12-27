@@ -1,6 +1,6 @@
 import LANG from './data/languages.json';
 
-export const CLIENT_ID = '383226320970055681' as const;
+export const SECRET_TOKEN_KEY = 'veiled.presence.activityToken' as const;
 
 export const KNOWN_EXTENSIONS: { [key: string]: { image: string } } = LANG.KNOWN_EXTENSIONS;
 export const KNOWN_LANGUAGES: { image: string; language: string }[] = LANG.KNOWN_LANGUAGES;
@@ -41,10 +41,13 @@ export const enum REPLACE_KEYS {
 }
 
 export const enum CONFIG_KEYS {
+	ApiBaseUrl = 'apiBaseUrl',
 	DetailsDebugging = 'detailsDebugging',
 	DetailsEditing = 'detailsEditing',
 	DetailsIdling = 'detailsIdling',
 	Enabled = 'enabled',
+	HideFileName = 'hideFileName',
+	HideWorkspaceName = 'hideWorkspaceName',
 	IdleTimeout = 'idleTimeout',
 	LargeImage = 'largeImage',
 	LargeImageIdling = 'largeImageIdling',
@@ -59,5 +62,6 @@ export const enum CONFIG_KEYS {
 	SmallImage = 'smallImage',
 	SuppressNotifications = 'suppressNotifications',
 	SwapBigAndSmallImage = 'swapBigAndSmallImage',
+	Transport = 'transport',
 	WorkspaceExcludePatterns = 'workspaceExcludePatterns',
 }

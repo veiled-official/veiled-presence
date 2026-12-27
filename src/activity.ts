@@ -16,26 +16,8 @@ import {
 	VSCODE_INSIDERS_IMAGE_KEY,
 } from './constants';
 import { log, LogLevel } from './logger';
+import type { VeiledCodingActivity } from './transport';
 import { getConfig, getGit, resolveFileIcon, toLower, toTitle, toUpper } from './util';
-
-interface ActivityPayload {
-	buttons?: { label: string; url: string }[] | undefined;
-	details?: string | undefined;
-	instance?: boolean | undefined;
-	joinSecret?: string | undefined;
-	largeImageKey?: string | undefined;
-	largeImageText?: string | undefined;
-	matchSecret?: string | undefined;
-	partyId?: string | undefined;
-	partyMax?: number | undefined;
-	partySize?: number | undefined;
-	smallImageKey?: string | undefined;
-	smallImageText?: string | undefined;
-	spectateSecret?: string | undefined;
-	startTimestamp?: number | null | undefined;
-	state?: string | undefined;
-	type?: number | undefined;
-}
 
 async function fileDetails(_raw: string, document: TextDocument, selection: Selection) {
 	let raw = _raw.slice();
@@ -166,9 +148,11 @@ async function details(idling: CONFIG_KEYS, editing: CONFIG_KEYS, debugging: CON
 	return raw;
 }
 
-export async function activity(previous: ActivityPayload = {}) {
+export async function activity(previous?: VeiledCodingActivity): Promise<VeiledCodingActivity> {
 	const config = getConfig();
 	const swapBigAndSmallImage = config[CONFIG_KEYS.SwapBigAndSmallImage];
+	const hideFileName = config[CONFIG_KEYS.HideFileName];
+	const hideWorkspaceName = config[CONFIG_KEYS.HideWorkspaceName];
 
 	const appName = env.appName;
 	const defaultSmallImageKey = debug.activeDebugSession
@@ -181,17 +165,19 @@ export async function activity(previous: ActivityPayload = {}) {
 	const defaultSmallImageText = config[CONFIG_KEYS.SmallImage].replace(REPLACE_KEYS.AppName, appName);
 	const defaultLargeImageText = config[CONFIG_KEYS.LargeImageIdling];
 	const removeDetails = config[CONFIG_KEYS.RemoveDetails];
-	const removeLowerDetails = config[CONFIG_KEYS.RemoveLowerDetails];
-	const removeRemoteRepository = config[CONFIG_KEYS.RemoveRemoteRepository];
+	const removeLowerDetails = config[CONFIG_KEYS.RemoveLowerDetails] || hideWorkspaceName;
+	const removeRemoteRepository = config[CONFIG_KEYS.RemoveRemoteRepository] || hideWorkspaceName;
 
 	const git = await getGit();
 
-	let state: ActivityPayload = {
-		type: 0,
+	let state: VeiledCodingActivity = {
+		type: 'CODING',
+		app: appName,
+		language: IDLE_IMAGE_KEY,
 		details: removeDetails
 			? undefined
 			: await details(CONFIG_KEYS.DetailsIdling, CONFIG_KEYS.DetailsEditing, CONFIG_KEYS.DetailsDebugging),
-		startTimestamp: config[CONFIG_KEYS.RemoveTimestamp] ? undefined : (previous.startTimestamp ?? Date.now()),
+		startedAt: config[CONFIG_KEYS.RemoveTimestamp] ? undefined : (previous?.startedAt ?? Date.now()),
 		largeImageKey: IDLE_IMAGE_KEY,
 		largeImageText: defaultLargeImageText,
 		smallImageKey: defaultSmallImageKey,
@@ -209,7 +195,7 @@ export async function activity(previous: ActivityPayload = {}) {
 	}
 
 	if (!removeRemoteRepository && git?.repositories.length) {
-		let repo = git.repositories.find((repo) => repo.ui.selected)?.state.remotes[0]?.fetchUrl;
+		let repo = git.repositories.find((repository) => repository.ui.selected)?.state.remotes[0]?.fetchUrl;
 
 		if (repo) {
 			if (repo.startsWith('git@') || repo.startsWith('ssh://')) {
@@ -220,7 +206,7 @@ export async function activity(previous: ActivityPayload = {}) {
 
 			state = {
 				...state,
-				buttons: [{ label: 'View Repository', url: repo }],
+				repositoryUrl: repo,
 			};
 		}
 	}
@@ -230,14 +216,18 @@ export async function activity(previous: ActivityPayload = {}) {
 		const largeImageText = config[CONFIG_KEYS.LargeImage]
 			.replace(REPLACE_KEYS.LanguageLowerCase, toLower(largeImageKey))
 			.replace(REPLACE_KEYS.LanguageTitleCase, toTitle(largeImageKey))
-			.replace(REPLACE_KEYS.LanguageUpperCase, toUpper(largeImageKey))
-			.padEnd(2, FAKE_EMPTY);
+			.replace(REPLACE_KEYS.LanguageUpperCase, toUpper(largeImageKey));
+
+		const activeDetails = removeDetails
+			? undefined
+			: hideFileName
+				? `${debug.activeDebugSession ? 'Debugging' : 'Coding in'} ${toTitle(largeImageKey)}`
+				: await details(CONFIG_KEYS.DetailsIdling, CONFIG_KEYS.DetailsEditing, CONFIG_KEYS.DetailsDebugging);
 
 		state = {
 			...state,
-			details: removeDetails
-				? undefined
-				: await details(CONFIG_KEYS.DetailsIdling, CONFIG_KEYS.DetailsEditing, CONFIG_KEYS.DetailsDebugging),
+			language: largeImageKey,
+			details: activeDetails,
 			state: removeLowerDetails
 				? undefined
 				: await details(
@@ -261,7 +251,7 @@ export async function activity(previous: ActivityPayload = {}) {
 			};
 		}
 
-		log(LogLevel.Trace, `VSCode language id: ${window.activeTextEditor.document.languageId}`);
+		log(LogLevel.Trace, `Editor language id: ${window.activeTextEditor.document.languageId}`);
 	}
 
 	return state;

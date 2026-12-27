@@ -1,70 +1,43 @@
-# Discord Presence
+# Veiled Presence
 
-> Update your discord status with a rich presence.
+Share your live coding activity on **Veiled** from Visual Studio Code, Cursor, VSCodium, Windsurf, and other VS Code-compatible editors.
 
-<div align="center">
-	<p>
-		<a href="https://marketplace.visualstudio.com/items?itemName=icrawl.discord-vscode">
-			<img alt="Visual Studio Marketplace Version" src="https://img.shields.io/visual-studio-marketplace/v/icrawl.discord-vscode?label=Visual%20Studio%20Marketplace">
-		</a>
-		<a href="https://marketplace.visualstudio.com/items?itemName=icrawl.discord-vscode">
-			<img alt="Visual Studio Marketplace Downloads" src="https://img.shields.io/visual-studio-marketplace/d/icrawl.discord-vscode">
-		</a>
-		<a href="https://marketplace.visualstudio.com/items?itemName=icrawl.discord-vscode">
-			<img alt="Visual Studio Marketplace Rating" src="https://img.shields.io/visual-studio-marketplace/r/icrawl.discord-vscode">
-		</a>
-	</p>
-	<p>
-		<a href="https://open-vsx.org/extension/icrawl/discord-vscode">
-			<img alt="Open VSX Version" src="https://img.shields.io/open-vsx/v/icrawl/discord-vscode?label=OpenVSX%20Marketplace">
-		</a>
-		<a href="https://open-vsx.org/extension/icrawl/discord-vscode">
-			<img alt="Open VSX Downloads" src="https://img.shields.io/open-vsx/dt/icrawl/discord-vscode">
-		</a>
-		<a href="https://open-vsx.org/extension/icrawl/discord-vscode">
-			<img alt="Open VSX Rating" src="https://img.shields.io/open-vsx/rating/icrawl/discord-vscode">
-		</a>
-	</p>
-	<p>
-		<a href="https://discord.gg/cZSWqAF">
-			<img src="https://canary.discordapp.com/api/guilds/424963290989461514/embed.png" alt="Discord server">
-		</a>
-	</p>
-</div>
+Based on the MIT-licensed [iCrawl/discord-vscode](https://github.com/iCrawl/discord-vscode) extension, re-architected for Veiled's privacy-first presence pipeline.
 
 ## Features
 
-- Shows what you are editing in VSCode
-- Support for over 200+ of the most popular languages
-- Enable/Disable Rich Presence for individual workspaces (enabled by default)
-- Custom string support
-- Stable or Insiders build detection
-- Debug mode detection
-- Easily manually reconnect to Discord
+- **Dual-transport connection (`veiled.transport = "auto"`):**
+  - **Veiled Desktop IPC (zero setup):** Automatically connects to Veiled Desktop over `\\.\pipe\veiled-ipc-0` (Windows) or `$XDG_RUNTIME_DIR/veiled-ipc-0` (macOS/Linux) without conflicting with Discord.
+  - **Browser fallback (scoped Activity Token):** If you use Veiled in the browser, run **Veiled Presence: Set Activity Token (Browser Fallback)** from the Command Palette (`Ctrl+Shift+P` / `Cmd+Shift+P`). Tokens are stored securely in VS Code `SecretStorage`, never in plain `settings.json`.
+- **Privacy controls built in:**
+  - `veiled.hideFileName` — show only the programming language (e.g. `Coding in TypeScript`), hiding file names.
+  - `veiled.hideWorkspaceName` — hide workspace and repository names.
+  - `veiled.removeRemoteRepository` — enabled (`true`) by default.
+  - `veiled.workspaceExcludePatterns` — regex list of private workspace paths where presence stays off.
+  - `veiled.idleTimeout` — auto-clear presence after losing editor focus.
+- **200+ language & editor icons** plus debugging, Git branch, and elapsed session timer support.
 
-## Troubleshooting
+## Commands
 
-**Windows:** Do not run your VSCode or Discord as admin, there is no reason to and it just further complicates everything down the line.
+- `Veiled Presence: Enable Veiled Presence in the current workspace`
+- `Veiled Presence: Disable Veiled Presence in the current workspace`
+- `Veiled Presence: Reconnect Veiled Presence`
+- `Veiled Presence: Disconnect Veiled Presence`
+- `Veiled Presence: Set Activity Token (Browser Fallback)`
+- `Veiled Presence: Clear Activity Token`
 
-**Linux:** Discord versions installed using `flatpak` or `snap` need modifications in order to support IPC. In order to avoid this (and as Discord itself suggests) you should download it from [discord.com](https://discord.com/download)
+## Development
 
-References:  
-https://github.com/flathub/com.discordapp.Discord/issues/29  
-https://github.com/iCrawl/discord-vscode/issues/77#issuecomment-435622205  
-https://github.com/iCrawl/discord-vscode/issues/85#issuecomment-417895483
+```bash
+pnpm install
+pnpm run lint
+pnpm run test
+pnpm run build:prod
+pnpm run package
+```
 
-## Contributing
+See [PROTOCOL.md](./PROTOCOL.md) for the Desktop IPC framing and HTTP API contract.
 
-1. [Fork the repository](https://github.com/iCrawl/discord-vscode/fork)!
-2. Clone your fork: `git clone https://github.com/your-username/discord-vscode.git`
-3. Create your feature branch: `git checkout -b my-new-feature`
-4. Commit your changes: `git commit -am 'Add some feature'`
-5. Push to the branch: `git push origin my-new-feature`
-6. Submit a pull request :D
+## License
 
-## Author
-
-**Discord Presence** © [iCrawl](https://github.com/iCrawl).  
-Authored and maintained by iCrawl.
-
-> GitHub [@iCrawl](https://github.com/iCrawl)
+MIT — see [LICENSE](./LICENSE). Original extension copyright (c) 2017 Noel Buechler and Khinenw; Veiled modifications copyright (c) 2026 Veiled.

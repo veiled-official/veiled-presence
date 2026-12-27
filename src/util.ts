@@ -4,14 +4,18 @@ import { workspace, extensions } from 'vscode';
 import type { API, GitExtension } from './@types/git';
 import { KNOWN_EXTENSIONS, KNOWN_LANGUAGES } from './constants';
 import { log, LogLevel } from './logger';
+import type { TransportMode } from './transport';
 
 let git: API | null | undefined;
 
-type WorkspaceExtensionConfiguration = WorkspaceConfiguration & {
+export type WorkspaceExtensionConfiguration = WorkspaceConfiguration & {
+	apiBaseUrl: string;
 	detailsDebugging: string;
 	detailsEditing: string;
 	detailsIdling: string;
 	enabled: boolean;
+	hideFileName: boolean;
+	hideWorkspaceName: boolean;
 	idleTimeout: number;
 	largeImage: string;
 	largeImageIdling: string;
@@ -26,11 +30,12 @@ type WorkspaceExtensionConfiguration = WorkspaceConfiguration & {
 	smallImage: string;
 	suppressNotifications: boolean;
 	swapBigAndSmallImage: boolean;
+	transport: TransportMode;
 	workspaceExcludePatterns: string[];
 };
 
 export function getConfig() {
-	return workspace.getConfiguration('discord') as WorkspaceExtensionConfiguration;
+	return workspace.getConfiguration('veiled') as WorkspaceExtensionConfiguration;
 }
 
 export const toLower = (str: string) => str.toLocaleLowerCase();
@@ -77,10 +82,8 @@ export async function getGit() {
 			await gitExtension?.activate();
 		}
 
-		// eslint-disable-next-line require-atomic-updates
 		git = gitExtension?.exports.getAPI(1);
 	} catch (error) {
-		// eslint-disable-next-line require-atomic-updates
 		git = null;
 		log(LogLevel.Error, `Failed to load git extension, is git installed?; ${error as string}`);
 	}

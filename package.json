@@ -1,28 +1,31 @@
 {
 	"$schema": "https://json.schemastore.org/package.json",
-	"name": "discord-vscode",
-	"displayName": "Discord Presence",
-	"version": "5.9.2",
-	"description": "Update your discord status with a rich presence.",
+	"name": "veiled-presence",
+	"displayName": "Veiled Presence",
+	"version": "0.1.0",
+	"description": "Share your live coding presence on Veiled via Veiled Desktop IPC or a scoped activity token.",
 	"private": true,
-	"publisher": "icrawl",
+	"publisher": "veiled-official",
 	"scripts": {
 		"build:check": "tsc --noEmit",
-		"build": "pnpm run lint && node esbuild.mjs",
+		"build": "node esbuild.mjs",
+		"build:prod": "node esbuild.mjs --production",
 		"dev": "node esbuild.mjs --watch",
-		"lint": "pnpm run build:check && prettier --check . && cross-env TIMING=1 eslint --format=pretty src ",
-		"format": "pnpm run build:check && prettier --write . && cross-env TIMING=1 eslint --fix --format=pretty src ",
-		"fmt": "pnpm run format",
-		"update": "pnpm --recursive update --interactive",
-		"update:latest": "pnpm --recursive update --interactive --latest"
+		"test": "node esbuild.test.mjs && node --test dist-test/transport.test.cjs",
+		"lint": "pnpm run build:check",
+		"package": "pnpm run build:prod && npx --no-install vsce package --no-dependencies"
 	},
 	"type": "commonjs",
 	"main": "./dist/extension.cjs",
 	"author": {
-		"name": "iCrawl",
-		"email": "icrawltogo@gmail.com"
+		"name": "Veiled",
+		"url": "https://github.com/veiled-official"
 	},
 	"contributors": [
+		{
+			"name": "iCrawl",
+			"email": "icrawltogo@gmail.com"
+		},
 		{
 			"name": "Frangu Vlad",
 			"email": "kingdgrizzle@gmail.com"
@@ -30,59 +33,45 @@
 	],
 	"license": "MIT",
 	"keywords": [
-		"discord",
+		"veiled",
 		"vscode",
 		"rich",
 		"presence",
 		"rich presence",
-		"rpc"
+		"coding",
+		"ipc"
 	],
 	"categories": [
 		"Other"
 	],
 	"repository": {
 		"type": "git",
-		"url": "https://github.com/iCrawl/discord-vscode.git"
+		"url": "https://github.com/veiled-official/veiled-presence.git"
 	},
 	"bugs": {
-		"url": "https://github.com/iCrawl/discord-vscode/issues"
+		"url": "https://github.com/veiled-official/veiled-presence/issues"
 	},
-	"homepage": "https://github.com/iCrawl/discord-vscode#readme",
+	"homepage": "https://github.com/veiled-official/veiled-presence#readme",
 	"dependencies": {
-		"@xhayper/discord-rpc": "^1.2.1",
 		"dayjs": "^1.11.13",
-		"discord-rpc": "^4.0.1",
 		"lodash-es": "^4.17.21"
 	},
 	"devDependencies": {
-		"@commitlint/cli": "^19.8.0",
-		"@commitlint/config-angular": "^19.8.0",
 		"@types/lodash-es": "^4.17.12",
-		"@types/lodash.merge": "^4.6.9",
 		"@types/node": "^22.14.0",
 		"@types/vscode": "^1.96.2",
 		"@vscode/vsce": "^3.3.2",
-		"cross-env": "^7.0.3",
 		"esbuild": "^0.25.2",
-		"eslint": "^9.24.0",
-		"eslint-config-neon": "^0.2.7",
-		"eslint-formatter-pretty": "^6.0.1",
-		"eslint-import-resolver-typescript": "^4.3.2",
-		"husky": "^9.1.7",
-		"is-ci": "^4.1.0",
-		"lint-staged": "^15.5.0",
-		"lodash.merge": "^4.6.2",
 		"prettier": "^3.5.3",
-		"typescript": "^5.8.3",
-		"typescript-eslint": "^8.29.0"
+		"typescript": "^5.8.3"
 	},
 	"icon": "assets/icon.png",
 	"galleryBanner": {
-		"color": "#6477C1",
+		"color": "#111318",
 		"theme": "dark"
 	},
 	"activationEvents": [
-		"*"
+		"onStartupFinished"
 	],
 	"extensionKind": [
 		"ui"
@@ -90,128 +79,163 @@
 	"contributes": {
 		"commands": [
 			{
-				"command": "discord.enable",
-				"title": "Enable Discord Presence in the current workspace",
-				"category": "Discord Presence"
+				"command": "veiled.enable",
+				"title": "Enable Veiled Presence in the current workspace",
+				"category": "Veiled Presence"
 			},
 			{
-				"command": "discord.disable",
-				"title": "Disable Discord Presence in the current workspace",
-				"category": "Discord Presence"
+				"command": "veiled.disable",
+				"title": "Disable Veiled Presence in the current workspace",
+				"category": "Veiled Presence"
 			},
 			{
-				"command": "discord.reconnect",
-				"title": "Reconnect Discord Presence to Discord",
-				"category": "Discord Presence"
+				"command": "veiled.reconnect",
+				"title": "Reconnect Veiled Presence",
+				"category": "Veiled Presence"
 			},
 			{
-				"command": "discord.disconnect",
-				"title": "Disconnect Discord Presence from Discord",
-				"category": "Discord Presence"
+				"command": "veiled.disconnect",
+				"title": "Disconnect Veiled Presence",
+				"category": "Veiled Presence"
+			},
+			{
+				"command": "veiled.setToken",
+				"title": "Set Activity Token (Browser Fallback)",
+				"category": "Veiled Presence"
+			},
+			{
+				"command": "veiled.clearToken",
+				"title": "Clear Activity Token",
+				"category": "Veiled Presence"
 			}
 		],
 		"configuration": [
 			{
-				"title": "Discord Presence Configuration",
+				"title": "Veiled Presence",
 				"type": "object",
 				"properties": {
-					"discord.enabled": {
+					"veiled.enabled": {
 						"type": "boolean",
 						"default": true,
-						"description": "Controls if the Discord Presence should show across all workspaces"
+						"description": "Controls whether Veiled Presence is enabled across workspaces."
 					},
-					"discord.detailsIdling": {
+					"veiled.transport": {
 						"type": "string",
-						"default": "Idling",
-						"description": "Custom string for the details section of the rich presence when idling\n\t- '{empty}' will be replaced with an empty space."
+						"enum": [
+							"auto",
+							"ipc",
+							"http"
+						],
+						"default": "auto",
+						"description": "Connection mode: 'auto' tries Veiled Desktop IPC first and falls back to the scoped Activity Token HTTP API; 'ipc' uses Desktop IPC only; 'http' uses the scoped Activity Token API only."
 					},
-					"discord.detailsEditing": {
+					"veiled.apiBaseUrl": {
 						"type": "string",
-						"default": "Editing {file_name}",
-						"description": "Custom string for the details section of the rich presence\n\t- '{empty}' will be replaced with an empty space.\n\t- '{file_name}' will be replaced with the current file name.\n\t- '{dir_name}' will get replaced with the folder name that has the current file.\n\t- '{full_dir_name}' will get replaced with the full directory name without the current file name.\n\t- '{workspace}' will be replaced with the current workspace name, if any.\n\t- '{workspace_folder}' will be replaced with the currently accessed workspace folder, if any.\n\t- '{workspace_and_folder} will be replaced with the currently accessed workspace and workspace folder like this: 'Workspace - WorkspaceFolder'\n\t- '{current_column}' will get replaced with the current column of the current line.\n\t- '{current_line}' will get replaced with the current line number.\n\t- '{total_lines}' will get replaced with the total line number.\n\t- '{file_size}' will get replaced with the current file's size.\n\t- '{git_repo_name}' will be replaced with the active Git repository name (from the git URL)\n\t- '{git_branch}' will be replaced with the current active branch name."
+						"default": "https://api.veiled.lol",
+						"description": "Veiled API origin used for the scoped Activity Token browser fallback."
 					},
-					"discord.detailsDebugging": {
-						"type": "string",
-						"default": "Debugging {file_name}",
-						"description": "Custom string for the details section of the rich presence when debugging\n\t- '{empty}' will be replaced with an empty space.\n\t- '{file_name}' will be replaced with the current file name.\n\t- '{dir_name}' will get replaced with the folder name that has the current file.\n\t- '{full_dir_name}' will get replaced with the full directory name without the current file name.\n\t- '{workspace}' will be replaced with the current workspace name, if any.\n\t- '{workspace_folder}' will be replaced with the currently accessed workspace folder, if any.\n\t- '{workspace_and_folder} will be replaced with the currently accessed workspace and workspace folder like this: 'Workspace - WorkspaceFolder'\n\t- '{current_column}' will get replaced with the current column of the current line.\n\t- '{current_line}' will get replaced with the current line number.\n\t- '{total_lines}' will get replaced with the total line number.\n\t- '{file_size}' will get replaced with the current file's size.\n\t- '{git_repo_name}' will be replaced with the active Git repository name (from the git URL)\n\t- '{git_branch}' will be replaced with the current active branch name."
-					},
-					"discord.lowerDetailsIdling": {
-						"type": "string",
-						"default": "Idling",
-						"description": "Custom string for the state section of the rich presence when idling\n\t- '{empty}' will be replaced with an empty space."
-					},
-					"discord.lowerDetailsEditing": {
-						"type": "string",
-						"default": "Workspace: {workspace}",
-						"description": "Custom string for the state section of the rich presence\n\t- '{empty}' will be replaced with an empty space.\n\t- '{file_name}' will be replaced with the current file name.\n\t- '{dir_name}' will get replaced with the folder name that has the current file.\n\t- '{full_dir_name}' will get replaced with the full directory name without the current file name.\n\t- '{workspace}' will be replaced with the current workspace name, if any.\n\t- '{workspace_folder}' will be replaced with the currently accessed workspace folder, if any.\n\t- '{workspace_and_folder} will be replaced with the currently accessed workspace and workspace folder like this: 'Workspace - WorkspaceFolder'\n\t- '{current_column}' will get replaced with the current column of the current line.\n\t- '{current_line}' will get replaced with the current line number.\n\t- '{total_lines}' will get replaced with the total line number.\n\t- '{file_size}' will get replaced with the current file's size.\n\t- '{git_repo_name}' will be replaced with the active Git repository name (from the git URL)\n\t- '{git_branch}' will be replaced with the current active branch name."
-					},
-					"discord.lowerDetailsDebugging": {
-						"type": "string",
-						"default": "Debugging: {workspace}",
-						"description": "Custom string for the state section of the rich presence when debugging\n\t- '{empty}' will be replaced with an empty space.\n\t- '{file_name}' will be replaced with the current file name.\n\t- '{dir_name}' will get replaced with the folder name that has the current file.\n\t- '{full_dir_name}' will get replaced with the full directory name without the current file name.\n\t- '{workspace}' will be replaced with the current workspace name, if any.\n\t- '{workspace_folder}' will be replaced with the currently accessed workspace folder, if any.\n\t- '{workspace_and_folder} will be replaced with the currently accessed workspace and workspace folder like this: 'Workspace - WorkspaceFolder'\n\t- '{current_column}' will get replaced with the current column of the current line.\n\t- '{current_line}' will get replaced with the current line number.\n\t- '{total_lines}' will get replaced with the total line number.\n\t- '{file_size}' will get replaced with the current file's size.\n\t- '{git_repo_name}' will be replaced with the active Git repository name (from the git URL)\n\t- '{git_branch}' will be replaced with the current active branch name."
-					},
-					"discord.lowerDetailsNoWorkspaceFound": {
-						"type": "string",
-						"default": "No workspace",
-						"description": "Custom string for the state section of the rich presence when no workspace is found.\nIf set to '{empty}', this will be an empty space.\n\t- '{current_line}' will get replaced with the current line number.\n\t- '{total_lines}' will get replaced with the total line number.\n\t- '{file_size}' will get replaced with the current file's size."
-					},
-					"discord.largeImageIdling": {
-						"type": "string",
-						"default": "Idling",
-						"description": "Custom string for the largeImageText section of the rich presence when idling"
-					},
-					"discord.largeImage": {
-						"type": "string",
-						"default": "Editing a {LANG} file",
-						"description": "Custom string for the largeImageText section of the rich presence.\n\t- '{lang}' will be replaced with the lowercased language ID\n\t- '{LANG}' will be replaced with the uppercased language ID"
-					},
-					"discord.smallImage": {
-						"type": "string",
-						"default": "{app_name}",
-						"description": "Custom string for the smallImageText section of the rich presence\n\t- '{app_name}' will get replaced with the current Visual Studio Code version."
-					},
-					"discord.suppressNotifications": {
+					"veiled.hideFileName": {
 						"type": "boolean",
 						"default": false,
-						"description": "Decides if error messages are shown to the user"
+						"description": "Privacy mode: hide file names and only display the programming language."
 					},
-					"discord.workspaceExcludePatterns": {
+					"veiled.hideWorkspaceName": {
+						"type": "boolean",
+						"default": false,
+						"description": "Privacy mode: hide workspace and repository names from your Veiled presence."
+					},
+					"veiled.detailsIdling": {
+						"type": "string",
+						"default": "Idling",
+						"description": "Custom details text when idling."
+					},
+					"veiled.detailsEditing": {
+						"type": "string",
+						"default": "Editing {file_name}",
+						"description": "Custom details text when editing (supports {file_name}, {dir_name}, {workspace}, {lang}, {Lang}, {LANG}, {git_branch}, {git_repo_name}, {current_line}, {total_lines}, {current_errors})."
+					},
+					"veiled.detailsDebugging": {
+						"type": "string",
+						"default": "Debugging {file_name}",
+						"description": "Custom details text when debugging."
+					},
+					"veiled.lowerDetailsIdling": {
+						"type": "string",
+						"default": "Idling",
+						"description": "Custom state text when idling."
+					},
+					"veiled.lowerDetailsEditing": {
+						"type": "string",
+						"default": "Workspace: {workspace}",
+						"description": "Custom state text when editing."
+					},
+					"veiled.lowerDetailsDebugging": {
+						"type": "string",
+						"default": "Debugging: {workspace}",
+						"description": "Custom state text when debugging."
+					},
+					"veiled.lowerDetailsNoWorkspaceFound": {
+						"type": "string",
+						"default": "No workspace",
+						"description": "Custom state text when no workspace folder is open."
+					},
+					"veiled.largeImageIdling": {
+						"type": "string",
+						"default": "Idling",
+						"description": "Tooltip text for the primary icon when idling."
+					},
+					"veiled.largeImage": {
+						"type": "string",
+						"default": "Editing a {LANG} file",
+						"description": "Tooltip text for the primary language icon ({lang}, {Lang}, {LANG})."
+					},
+					"veiled.smallImage": {
+						"type": "string",
+						"default": "{app_name}",
+						"description": "Tooltip text for the editor badge ({app_name})."
+					},
+					"veiled.suppressNotifications": {
+						"type": "boolean",
+						"default": false,
+						"description": "Suppress connection error notifications."
+					},
+					"veiled.workspaceExcludePatterns": {
 						"type": "array",
 						"items": {
 							"type": "string"
 						},
 						"default": [],
-						"description": "Patterns of workspaces to ignore"
+						"description": "Regex patterns of workspace paths where Veiled Presence stays disabled."
 					},
-					"discord.swapBigAndSmallImage": {
+					"veiled.swapBigAndSmallImage": {
 						"type": "boolean",
 						"default": false,
-						"description": "Swaps the big and small image on the rich presence"
+						"description": "Swaps the language icon and editor badge."
 					},
-					"discord.removeDetails": {
+					"veiled.removeDetails": {
 						"type": "boolean",
 						"default": false,
-						"description": "Removes the details"
+						"description": "Omit the details line from presence."
 					},
-					"discord.removeLowerDetails": {
+					"veiled.removeLowerDetails": {
 						"type": "boolean",
 						"default": false,
-						"description": "Removes the lower details"
+						"description": "Omit the state line from presence."
 					},
-					"discord.removeTimestamp": {
+					"veiled.removeTimestamp": {
 						"type": "boolean",
 						"default": false,
-						"description": "Removes the timestamp"
+						"description": "Omit the elapsed session timestamp."
 					},
-					"discord.removeRemoteRepository": {
+					"veiled.removeRemoteRepository": {
 						"type": "boolean",
-						"default": false,
-						"description": "Removes the View Repository button"
+						"default": true,
+						"description": "Omit the remote Git repository URL from presence (enabled by default for privacy)."
 					},
-					"discord.idleTimeout": {
+					"veiled.idleTimeout": {
 						"type": "number",
 						"default": 0,
-						"description": "Time (in seconds) to clear the presence when idling. 0 (the default) means no clearing"
+						"description": "Seconds after losing editor focus before clearing presence (0 disables clearing)."
 					}
 				}
 			}

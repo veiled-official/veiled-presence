@@ -17,3 +17,7 @@ pnpm-lock.yaml
 pnpm-workspace.yaml
 tsconfig.eslint.json
 tsconfig.json
+
+dist-test/**
+*.vsix
+esbuild.test.mjs

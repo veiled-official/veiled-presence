@@ -1,7 +1,7 @@
 import dayjs from 'dayjs';
 import { window } from 'vscode';
 
-const outputChannel = window.createOutputChannel('Discord Presence');
+const outputChannel = window.createOutputChannel('Veiled Presence');
 
 export const enum LogLevel {
 	Debug = 'DEBUG',
