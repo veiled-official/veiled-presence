@@ -203,14 +203,14 @@ export async function activate(context: ExtensionContext) {
 		});
 		if (!token?.trim()) return;
 		await context.secrets.store(SECRET_TOKEN_KEY, token.trim());
-		await window.showInformationMessage('Saved Veiled Activity Token. Reconnecting…');
+		void window.showInformationMessage('Saved Veiled Activity Token. Connecting…');
 		await disable(false);
 		await enable(false);
 	});
 
 	const clearToken = commands.registerCommand('veiled.clearToken', async () => {
 		await context.secrets.delete(SECRET_TOKEN_KEY);
-		await window.showInformationMessage('Cleared Veiled Activity Token.');
+		void window.showInformationMessage('Cleared Veiled Activity Token.');
 		if (client?.transport === 'http') {
 			await disable(false);
 			statusBarIcon.text = '$(pulse) Reconnect to Veiled';
