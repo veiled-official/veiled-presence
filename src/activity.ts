@@ -1,9 +1,8 @@
 import { basename, parse, sep } from 'node:path';
 import type { Selection, TextDocument, Diagnostic } from 'vscode';
-import { debug, env, window, workspace, languages, DiagnosticSeverity } from 'vscode';
+import { debug, window, workspace, languages, DiagnosticSeverity } from 'vscode';
 import {
 	CONFIG_KEYS,
-	CURSOR_IMAGE_KEY,
 	DEBUG_IMAGE_KEY,
 	EMPTY,
 	FAKE_EMPTY,
@@ -13,7 +12,6 @@ import {
 	UNKNOWN_GIT_BRANCH,
 	UNKNOWN_GIT_REPO_NAME,
 	VSCODE_IMAGE_KEY,
-	VSCODE_INSIDERS_IMAGE_KEY,
 } from './constants';
 import { log, LogLevel } from './logger';
 import type { VeiledCodingActivity } from './transport';
@@ -154,14 +152,8 @@ export async function activity(previous?: VeiledCodingActivity): Promise<VeiledC
 	const hideFileName = config[CONFIG_KEYS.HideFileName];
 	const hideWorkspaceName = config[CONFIG_KEYS.HideWorkspaceName];
 
-	const appName = env.appName;
-	const defaultSmallImageKey = debug.activeDebugSession
-		? DEBUG_IMAGE_KEY
-		: appName.includes('Cursor')
-			? CURSOR_IMAGE_KEY
-			: appName.includes('Insiders')
-				? VSCODE_INSIDERS_IMAGE_KEY
-				: VSCODE_IMAGE_KEY;
+	const appName = 'Visual Studio Code';
+	const defaultSmallImageKey = debug.activeDebugSession ? DEBUG_IMAGE_KEY : VSCODE_IMAGE_KEY;
 	const defaultSmallImageText = config[CONFIG_KEYS.SmallImage].replace(REPLACE_KEYS.AppName, appName);
 	const defaultLargeImageText = config[CONFIG_KEYS.LargeImageIdling];
 	const removeDetails = config[CONFIG_KEYS.RemoveDetails];
